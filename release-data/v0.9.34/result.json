@@ -1,0 +1,67 @@
+{
+  "status": "FAILED",
+  "repository": "JMosh89/Walkcraft-Descargas",
+  "tag": "v0.9.34",
+  "source_commit": "00c96b1e335273394c75a7b9340e0a4b9bb2e15e",
+  "run_id": "46419694763",
+  "feed_modified": false,
+  "signing_key_used": false,
+  "phase": "artifact-reconstruction",
+  "error": "Command '['python3', 'reconstruct.py', 'baseline.apk', 'recipe.xz', 'Walkcraft-Android-0.9.34-Normal.apk', '--missing-json', 'missing.json']' returned non-zero exit status 1.",
+  "missing": [
+    {
+      "name": "classes2.dex",
+      "neededCompressedSha256": "79c67761683cb2e6deb9ccc0a50f78dd6179ce145a6571c393dab81db668e297",
+      "neededContentSha256": "79c67761683cb2e6deb9ccc0a50f78dd6179ce145a6571c393dab81db668e297",
+      "size": 837572,
+      "baseCompressedSha256": "9d284dfe4d58ee705fb3da3d476ae2be75cc5511f98cc0a5a97c421ce1c4b927",
+      "baseContentSha256": "9d284dfe4d58ee705fb3da3d476ae2be75cc5511f98cc0a5a97c421ce1c4b927",
+      "reason": "content-or-encoding"
+    },
+    {
+      "name": "assets/www/game-score386.js",
+      "neededCompressedSha256": "a59b442d8bbc886606e02977ca0f732f596b3b5f17499e67b1c51346a6e03892",
+      "neededContentSha256": "bfeefcdea60c91dfc370140231b4d9538c9f4f6b9e182cfece82d9fc7b6e9a66",
+      "size": 2350,
+      "baseCompressedSha256": "a881c9eda3b5e2040a15f92b6296bb9d967353e9eab1f845eee173c1ac2f491a",
+      "baseContentSha256": "b99674aa9b10d7af96582a10873fa569c29b627a843e67d5c22fcb1f44e9c343",
+      "reason": "content-or-encoding"
+    },
+    {
+      "name": "assets/www/native-walk.js",
+      "neededCompressedSha256": "421dad362165213d1f75f06ea489627d9e91d3e8e7ca09c41b4f299e3e6be61b",
+      "neededContentSha256": "1bea1344a6f9cb873cbe7da1a85e63311fa4a25cd490dd5e087410dce0a5a824",
+      "size": 4701,
+      "baseCompressedSha256": "21e07347b827be2b93cfdf268f0e8013f7e99aef49c18688318de973e4aedf50",
+      "baseContentSha256": "8a854b27028cf46deb5919aff21b0661486b5f7232b1461be4981f895772d7d4",
+      "reason": "content-or-encoding"
+    },
+    {
+      "name": "assets/www/pet-polish250.js",
+      "neededCompressedSha256": "271e70b732bf019a2c2b11215c58f733a6d76c7ac3949c0f1b46e2082e78e91b",
+      "neededContentSha256": "073c3c55a6c9a3cd56fbd45c8a5d46dfca73af0780f0b5bd13c3d52c61a49154",
+      "size": 2368,
+      "baseCompressedSha256": "c46a4479f7939e9974ca2be350704c706cdb38aca0ada2a90eef4efc43aa9cdb",
+      "baseContentSha256": "a912fc97863e944d760be6b1146ce4988edf331d9bc11146e9243f964febc8dc",
+      "reason": "content-or-encoding"
+    },
+    {
+      "name": "assets/www/tree-core.js",
+      "neededCompressedSha256": "d7df6a90c111560b8c7dddac72868285a2327dc7b5b0a37b72dc23e47514279b",
+      "neededContentSha256": "5ba6d32731626dcf4947a4ffd6b3a76d9a22679cced65f77b6a178106bb3377f",
+      "size": 13410,
+      "baseCompressedSha256": "762651ddb47d5f300d0c4f4659a7cccd49e60f6c27aff68cf140e03f9d2db503",
+      "baseContentSha256": "99c636cfebc3e0b167569c04420ab36a93742ae2c627b29636fc9dc89ddb591f",
+      "reason": "content-or-encoding"
+    },
+    {
+      "name": "assets/www/walking.js",
+      "neededCompressedSha256": "a62a6c6a0577a2ecebc486d4d17f6597b69bcc57bd333562c8bfffc01aa399c4",
+      "neededContentSha256": "5bfe06e926c09573d37dc00c579bf58b014bfdbb6a3846b9c4f63effd93ce077",
+      "size": 3553,
+      "baseCompressedSha256": "a3bb1a7054470b6444772f196f61e562ecc20084a3945a332d0b202df3a8d26c",
+      "baseContentSha256": "d403a0c005220ee6593e5e792cac48640fe3955166e8b09494510c4a5a8f6dbd",
+      "reason": "content-or-encoding"
+    }
+  ]
+}
