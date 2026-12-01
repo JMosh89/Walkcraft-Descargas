@@ -1,0 +1,19 @@
+{
+  "status": "PUBLIC_DOWNLOAD_VERIFIED",
+  "repository": "JMosh89/Walkcraft-Descargas",
+  "tag": "v0.9.35",
+  "source_commit": "453881e848e48d9199f1d6954b6411d368883c1d",
+  "run_id": "46745066515",
+  "feed_modified": false,
+  "signing_key_used": false,
+  "release_id": 465435162,
+  "release_url": "https://github.com/JMosh89/Walkcraft-Descargas/releases/tag/v0.9.35",
+  "asset_id": 819232484,
+  "asset_url": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.35/Walkcraft-Android-0.9.35-Normal.apk",
+  "sha256": "4a5fae712cde5915fd0710c3338cb6ed3885f943e00978143f04f918d55132d9",
+  "size_bytes": 276642146,
+  "published_at": "2026-12-01T21:06:27Z",
+  "verified_at": "2026-12-01T21:06:29.300119+00:00",
+  "target_commitish": "2c607e0c594a7c76d1068f790ebbca51dba81001",
+  "anonymous_download_verified": true
+}
