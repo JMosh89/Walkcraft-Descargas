@@ -16,9 +16,16 @@ jobs:
         run: |
           set -euo pipefail
           sudo chmod a+rw /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/walkcraft-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           image='system-images;android-35;google_apis;x86_64'
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'emulator' 'platform-tools' "$image"
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name walkcraft_display --package "$image" --force
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name walkcraft_display --package "$image" --path "$ANDROID_AVD_HOME/walkcraft_display.avd" --force
+          if [ ! -f "$ANDROID_AVD_HOME/walkcraft_display.ini" ]; then
+            printf 'path=%s\n' "$ANDROID_AVD_HOME/walkcraft_display.avd" >"$ANDROID_AVD_HOME/walkcraft_display.ini"
+          fi
+          test -f "$ANDROID_AVD_HOME/walkcraft_display.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx walkcraft_display
           nohup "$ANDROID_HOME/emulator/emulator" -avd walkcraft_display -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect </dev/null >"$RUNNER_TEMP/walkcraft-emulator.log" 2>&1 &
       - name: Verify that the exact public APK keeps the screen on
         shell: bash
@@ -29,9 +36,13 @@ jobs:
           echo 'dd9f259ce57e7511f9a72e16252e9287528ea10346802c0da0391efeb858ae22  baseline.apk' | sha256sum --check
           echo 'c17d51ed820a4e121e111b2a1374ba025f6a7dd8c4f6d55d0dda3f41eb3eff0b  update.apk' | sha256sum --check
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          boot_complete() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
+          boot_complete() { [ "$(timeout 8s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
           for attempt in $(seq 1 80); do
             if boot_complete; then break; fi
+            if grep -q "^ERROR" "$RUNNER_TEMP/walkcraft-emulator.log"; then
+              tail -80 "$RUNNER_TEMP/walkcraft-emulator.log"
+              exit 1
+            fi
             sleep 3
           done
           if ! boot_complete; then tail -80 "$RUNNER_TEMP/walkcraft-emulator.log"; exit 1; fi
