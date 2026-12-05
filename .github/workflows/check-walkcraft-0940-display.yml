@@ -26,7 +26,9 @@ jobs:
           fi
           test -f "$ANDROID_AVD_HOME/walkcraft_display.avd/config.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx walkcraft_display
+          "$ANDROID_HOME/platform-tools/adb" start-server
           nohup "$ANDROID_HOME/emulator/emulator" -avd walkcraft_display -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect </dev/null >"$RUNNER_TEMP/walkcraft-emulator.log" 2>&1 &
+          echo "$!" >"$RUNNER_TEMP/walkcraft-emulator.pid"
       - name: Verify that the exact public APK keeps the screen on
         shell: bash
         run: |
@@ -39,7 +41,7 @@ jobs:
           boot_complete() { [ "$(timeout 8s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
           for attempt in $(seq 1 80); do
             if boot_complete; then break; fi
-            if grep -q "^ERROR" "$RUNNER_TEMP/walkcraft-emulator.log"; then
+            if ! kill -0 "$(cat "$RUNNER_TEMP/walkcraft-emulator.pid")" 2>/dev/null; then
               tail -80 "$RUNNER_TEMP/walkcraft-emulator.log"
               exit 1
             fi
@@ -48,8 +50,8 @@ jobs:
           if ! boot_complete; then tail -80 "$RUNNER_TEMP/walkcraft-emulator.log"; exit 1; fi
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
-          adb install baseline.apk
-          adb install -r update.apk
+          timeout 90s adb install baseline.apk
+          timeout 90s adb install -r update.apk
           adb shell dumpsys package live.gymcraft.walk >installed.txt
           grep -q 'versionName=0.9.40' installed.txt
           adb shell svc power stayon false
