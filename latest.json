@@ -2,16 +2,15 @@
   "schema": 1,
   "packageName": "live.gymcraft.walk",
   "channel": "normal",
-  "versionCode": 67,
-  "versionName": "0.9.36",
-  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.36/Walkcraft-Android-0.9.36-Normal.apk",
-  "sizeBytes": 281531620,
-  "sha256": "295f509a9b4479325d93f0d3e75a880bbdc5cb271bda12438a60de4c482a60fc",
+  "versionCode": 68,
+  "versionName": "0.9.37",
+  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.37/Walkcraft-Android-0.9.37-Normal.apk",
+  "sizeBytes": 281568250,
+  "sha256": "51ffb66ae5ee1418d74eb605625efac6a025ec59ac336672725051501e6290e6",
   "notes": [
-    "¡Llega el Taller de Aren! Recoge leña, gel de limo y hierbas, fabrica objetos y desbloquea nuevas recetas y pisos.",
-    "Contrata mascotas y compara sus cinco atributos de 1 a 10 para decidir quién recoge y quién fabrica.",
-    "Entra desde el icono del yunque y el martillo, junto a Alquimia en Inicio y en el menú deslizante.",
-    "Instala la actualización encima de tu Walkcraft actual para conservar tu partida."
+    "Las próximas versiones se descargarán desde Walkcraft, con porcentaje de progreso y opción de reintentar.",
+    "Podrás buscar actualizaciones también desde Partida protegida.",
+    "Esta primera versión se descarga con el sistema de tu APK actual. Instálala encima de Walkcraft para conservar tu partida."
   ],
-  "publishedAt": "2026-12-03T22:13:17.000Z"
+  "publishedAt": "2026-12-05T07:59:12.000Z"
 }
