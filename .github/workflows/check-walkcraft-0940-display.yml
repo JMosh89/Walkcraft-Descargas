@@ -18,7 +18,7 @@ jobs:
           sudo chmod a+rw /dev/kvm
           export ANDROID_AVD_HOME="$RUNNER_TEMP/walkcraft-avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          image='system-images;android-35;google_apis;x86_64'
+          image='system-images;android-30;default;x86_64'
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'emulator' 'platform-tools' "$image"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name walkcraft_display --package "$image" --path "$ANDROID_AVD_HOME/walkcraft_display.avd" --force
           if [ ! -f "$ANDROID_AVD_HOME/walkcraft_display.ini" ]; then
@@ -27,12 +27,13 @@ jobs:
           test -f "$ANDROID_AVD_HOME/walkcraft_display.avd/config.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx walkcraft_display
           "$ANDROID_HOME/platform-tools/adb" start-server
-          nohup "$ANDROID_HOME/emulator/emulator" -avd walkcraft_display -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect </dev/null >"$RUNNER_TEMP/walkcraft-emulator.log" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd walkcraft_display -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -feature -Vulkan -memory 1536 -cores 2 </dev/null >"$RUNNER_TEMP/walkcraft-emulator.log" 2>&1 &
           echo "$!" >"$RUNNER_TEMP/walkcraft-emulator.pid"
       - name: Verify that the exact public APK keeps the screen on
         shell: bash
         run: |
           set -euo pipefail
+          trap 'tail -60 "$RUNNER_TEMP/walkcraft-emulator.log"' ERR
           curl -fsSL --retry 2 -o baseline.apk 'https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.39/Walkcraft-Android-0.9.39-Normal.apk'
           curl -fsSL --retry 2 -o update.apk 'https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.40/Walkcraft-Android-0.9.40-Normal.apk'
           echo 'dd9f259ce57e7511f9a72e16252e9287528ea10346802c0da0391efeb858ae22  baseline.apk' | sha256sum --check
@@ -62,7 +63,7 @@ jobs:
           adb shell wm dismiss-keyguard
           sleep 23
           adb shell dumpsys activity activities >activities.txt
-          grep -E 'topResumedActivity.*live\.gymcraft\.walk/\.MainActivity' activities.txt
+          grep -E '(topResumedActivity|mResumedActivity).*live\.gymcraft\.walk/\.MainActivity' activities.txt
           adb shell dumpsys power >foreground.txt
           grep 'mWakefulness=Awake' foreground.txt
           adb shell input keyevent KEYCODE_HOME
