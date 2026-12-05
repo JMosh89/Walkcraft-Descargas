@@ -2,15 +2,17 @@
   "schema": 1,
   "packageName": "live.gymcraft.walk",
   "channel": "normal",
-  "versionCode": 68,
-  "versionName": "0.9.37",
-  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.37/Walkcraft-Android-0.9.37-Normal.apk",
-  "sizeBytes": 281568250,
-  "sha256": "51ffb66ae5ee1418d74eb605625efac6a025ec59ac336672725051501e6290e6",
+  "versionCode": 70,
+  "versionName": "0.9.39",
+  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.39/Walkcraft-Android-0.9.39-Normal.apk",
+  "sizeBytes": 281576668,
+  "sha256": "dd9f259ce57e7511f9a72e16252e9287528ea10346802c0da0391efeb858ae22",
   "notes": [
-    "Las próximas versiones se descargarán desde Walkcraft, con porcentaje de progreso y opción de reintentar.",
-    "Podrás buscar actualizaciones también desde Partida protegida.",
-    "Esta primera versión se descarga con el sistema de tu APK actual. Instálala encima de Walkcraft para conservar tu partida."
+    "Corrige el rechazo de la actualización al finalizar la descarga.",
+    "El Secadero produce una Resina curada cada 5 minutos de Taller activo.",
+    "Pasa las recompensas de Hitos al inventario una sola vez.",
+    "Abre el Perfil de Aren desde Inicio, junto a Ajustes.",
+    "La Guía del Taller se abre junto al título."
   ],
-  "publishedAt": "2026-12-05T07:59:12.000Z"
+  "publishedAt": "2026-12-05T15:13:10.000Z"
 }
