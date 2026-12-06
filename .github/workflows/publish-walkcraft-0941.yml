@@ -1,68 +1,16 @@
-name: Verify and publish Walkcraft 0.9.41
+name: Hold Walkcraft 0.9.41 pending final correction
 on:
   push:
     branches: [main]
     paths: ['release-data/v0.9.41/start.json']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: walkcraft-normal-publication
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
-  verify-and-publish:
-    if: github.repository == 'JMosh89/Walkcraft-Descargas'
+  hold:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      GH_REPO: JMosh89/Walkcraft-Descargas
     steps:
-      - name: Fetch and verify the exact signed candidate
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir build
-          cd build
-          root="https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/release-data/v0.9.41"
-          fetch() { curl --fail --location --retry 3 --silent --show-error "$root/$1" --output "$1"; }
-          for file in start.json delta.py publish.py notes.md qa-device.sh; do fetch "$file"; done
-          count=$(jq -er '.patch_parts | select(. >= 1 and . <= 100 and . == floor)' start.json)
-          for ((i=0;i<count;i++)); do
-            printf -v part 'patch-%03d.b64' "$i"
-            fetch "$part"
-            cat "$part" >> patch.b64
-          done
-          curl --fail --location --retry 3 --silent --show-error https://raw.githubusercontent.com/JMosh89/Walkcraft-Descargas/main/latest.json -o previous.json
-          test "$(jq -r '.channel' previous.json)" = normal
-          test "$(jq -r '.versionCode' previous.json)" = 71
-          test "$(jq -r '.sha256' previous.json)" = c17d51ed820a4e121e111b2a1374ba025f6a7dd8c4f6d55d0dda3f41eb3eff0b
-          url='https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.40/Walkcraft-Android-0.9.40-Normal.apk'
-          curl --fail --location --retry 3 --silent --show-error "$url" -o baseline.apk
-          python3 delta.py apply baseline.apk patch.b64 Walkcraft-Android-0.9.41-Normal.apk
-          test "$(sha256sum Walkcraft-Android-0.9.41-Normal.apk | cut -d' ' -f1)" = "$(jq -r '.output.sha256' start.json)"
-      - name: Boot a clean Android device
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDK="$ANDROID_HOME"
-          test -c /dev/kvm
-          sudo chmod a+rw /dev/kvm
-          image='system-images;android-35;google_apis;x86_64'
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "emulator" "$image" >/dev/null
-          echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name walkcraftReview --package "$image"
-          nohup "$SDK/emulator/emulator" -avd walkcraftReview -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >/tmp/walkcraft-emulator.log 2>&1 &
-          timeout 8m bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" | grep -qx 1; do sleep 3; done'
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
-      - name: Test upgrade, screen and app lifecycle on Android
-        shell: bash
-        working-directory: build
-        run: |
-          set -euo pipefail
-          bash qa-device.sh baseline.apk Walkcraft-Android-0.9.41-Normal.apk
-          jq -n --arg digest "$(sha256sum Walkcraft-Android-0.9.41-Normal.apk | cut -d' ' -f1)" '{sha256:$digest}' > qa-passed.json
-      - name: Publish the tested binary and verify its anonymous download
-        shell: bash
-        working-directory: build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 publish.py
+      - name: Keep the current user channel active
+        run: echo "Superseded candidate. No release will be published by this run."
