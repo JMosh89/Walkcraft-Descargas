@@ -2,15 +2,17 @@
   "schema": 1,
   "packageName": "live.gymcraft.walk",
   "channel": "normal",
-  "versionCode": 71,
-  "versionName": "0.9.40",
-  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.40/Walkcraft-Android-0.9.40-Normal.apk",
-  "sizeBytes": 281576668,
-  "sha256": "c17d51ed820a4e121e111b2a1374ba025f6a7dd8c4f6d55d0dda3f41eb3eff0b",
+  "versionCode": 72,
+  "versionName": "0.9.41",
+  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.41/Walkcraft-Android-0.9.41-Normal.apk",
+  "sizeBytes": 281724677,
+  "sha256": "abf45f1870137450725eddbb701b417237ef24fae5151fca2f4762b6efe0abeb",
   "notes": [
-    "Mantiene la pantalla encendida mientras Walkcraft está en primer plano, incluido el Taller.",
-    "Al salir del juego se recupera el apagado normal de Android.",
-    "Incluye el Perfil de Aren, la Guía del Taller, la entrega de Hitos y la resina curada cada 5 minutos de Taller activo."
+    "El Taller avanza en Inicio, Torre y los demás menús mientras juegas. Al bloquear el móvil o cambiar de app conserva el tiempo restante.",
+    "El piso 1 admite 160 elaborados. Las recetas liberan espacio y los lotes pendientes se conservan en la bandeja.",
+    "El Kit del Horno necesita 8 aislantes. Cada aislante usa 6 resinas y el Secadero sigue en 5 minutos por unidad.",
+    "Lo manual completa su lote. Las mascotas con energía continúan sus colas. El encargo y los objetivos de reposición ayudan a organizar el Taller.",
+    "Walkcraft mantiene la pantalla encendida en primer plano y respeta el bloqueo manual. Actualiza sobre tu instalación actual."
   ],
-  "publishedAt": "2026-12-05T15:55:21.000Z"
+  "publishedAt": "2026-12-06T10:07:56.000Z"
 }
