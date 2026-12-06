@@ -52,7 +52,7 @@ d cmd connectivity airplane-mode enable >/dev/null
 d svc wifi disable
 d svc data disable
 d svc power stayon false
-d settings put system screen_off_timeout 8000
+d settings put system screen_off_timeout 180000
 d settings put secure screensaver_enabled 0
 d settings put secure doze_always_on 0
 d input keyevent KEYCODE_WAKEUP
@@ -61,6 +61,9 @@ focused() { d dumpsys window > "$scratch/window"; grep -E "mCurrentFocus=Window\
 awake() { d dumpsys power > "$scratch/power"; grep -Eq 'mWakefulness=Awake([[:space:]]|$)' "$scratch/power"; }
 asleep() { d dumpsys power > "$scratch/power"; grep -Eq 'mWakefulness=Asleep([[:space:]]|$)' "$scratch/power"; }
 start_game() {
+  d input keyevent KEYCODE_WAKEUP
+  wait_for 20 awake
+  d wm dismiss-keyguard
   d am start -W -n "$component" > "$scratch/start"
   grep -q 'Status: ok' "$scratch/start" || fail "Activity start"
   wait_for 35 focused
@@ -96,6 +99,7 @@ sys.exit(0 if holder or symbol or numeric else 1)
 PY
 }
 wait_for 25 keeps_screen
+d settings put system screen_off_timeout 8000
 d input keyevent KEYCODE_HOME
 wait_for 90 asleep
 echo "PASS Home released the screen and Android slept after its timeout."

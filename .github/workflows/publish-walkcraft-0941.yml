@@ -11,7 +11,7 @@ concurrency:
 jobs:
   verify-and-publish:
     if: github.repository == 'JMosh89/Walkcraft-Descargas'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       GH_REPO: JMosh89/Walkcraft-Descargas
@@ -46,11 +46,27 @@ jobs:
           SDK="$ANDROID_HOME"
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
+          sudo apt-get -qq update
+          sudo apt-get -qq install libpulse0 libnss3 libxkbcommon-x11-0 libxcb-cursor0 libgl1 libx11-6 libxcomposite1
+          df -h /tmp
+          if [[ $(df -Pk /tmp | awk 'NR==2 {print $4}') -lt 9000000 ]]; then
+            sudo rm -rf /usr/share/dotnet /opt/ghc
+          fi
           image='system-images;android-35;google_apis;x86_64'
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "emulator" "$image" >/dev/null
           echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name walkcraftReview --package "$image"
-          nohup "$SDK/emulator/emulator" -avd walkcraftReview -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >/tmp/walkcraft-emulator.log 2>&1 &
-          timeout 8m bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" | grep -qx 1; do sleep 3; done'
+          "$SDK/emulator/emulator" -version
+          "$SDK/emulator/emulator" -accel-check
+          adb start-server
+          nohup "$SDK/emulator/emulator" -avd walkcraftReview -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu swiftshader -feature -Vulkan -cores 2 -memory 2048 -partition-size 2048 >/tmp/walkcraft-emulator.log 2>&1 </dev/null &
+          emulator_pid=$!
+          for attempt in {1..120}; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then cat /tmp/walkcraft-emulator.log; exit 1; fi
+            if [[ $(timeout 3 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
+            if (( attempt % 15 == 0 )); then adb devices -l; tail -n 10 /tmp/walkcraft-emulator.log; fi
+            if (( attempt == 120 )); then tail -n 120 /tmp/walkcraft-emulator.log; exit 1; fi
+            sleep 3
+          done
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
       - name: Test upgrade, screen and app lifecycle on Android
