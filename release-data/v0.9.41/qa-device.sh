@@ -7,12 +7,13 @@ component="$package/.MainActivity"
 cert=e837bda754eae6ec565e29378a5b858c368f4b8629d23a1e166aa80e3fe9414e
 baseline_sha=c17d51ed820a4e121e111b2a1374ba025f6a7dd8c4f6d55d0dda3f41eb3eff0b
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK required}}
-bt=$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -n 1)
-bt=${bt%/*}
+bt="$sdk/build-tools/35.0.0"
+export LC_ALL=C
 test -x "$bt/apksigner" && test -x "$bt/aapt"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 fail() { echo "Android QA failed: $*" >&2; exit 1; }
+trap 'echo "Android QA stopped at line $LINENO" >&2' ERR
 d() { adb shell "$@" | tr -d '\r'; }
 wait_for() {
   local limit=$1; shift
@@ -24,7 +25,10 @@ verify_apk() {
   local file=$1 version=$2 code=$3 signers
   "$bt/apksigner" verify --verbose --print-certs "$file" > "$scratch/cert"
   signers=$(sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p' "$scratch/cert")
-  [[ "$signers" == "$cert" ]] || fail "signing certificate $file"
+  if [[ "$signers" != "$cert" ]]; then
+    cat "$scratch/cert" >&2
+    fail "signing certificate $file"
+  fi
   "$bt/aapt" dump badging "$file" > "$scratch/badging"
   grep -Fq "package: name='$package' versionCode='$code' versionName='$version'" "$scratch/badging" || fail "package/version $file"
 }
