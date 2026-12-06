@@ -10,6 +10,15 @@ def gh(args,check=True):
  if check and p.returncode:raise RuntimeError('GitHub operation failed: '+p.stderr.strip()[:800])
  return p
 def api(path):return json.loads(gh(['api',path]).stdout)
+def main_json(path):
+ entry=api('repos/'+REPO+'/contents/'+path+'?ref=main')
+ return json.loads(base64.b64decode(entry['content']))
+def require_current_candidate(start):
+ live=main_json(ROOT+'/start.json')
+ if live!=start or live.get('hold'):raise RuntimeError('This candidate has been superseded')
+ feed=main_json('latest.json')
+ if (feed.get('channel'),feed.get('versionCode'),feed.get('sha256'))!=('normal',71,'c17d51ed820a4e121e111b2a1374ba025f6a7dd8c4f6d55d0dda3f41eb3eff0b'):
+  raise RuntimeError('The current public channel has changed')
 def mutate(method,path,data):
  Path('request.json').write_text(json.dumps(data));return json.loads(gh(['api','--method',method,path,'--input','request.json']).stdout)
 def download(url,path):
@@ -27,6 +36,7 @@ try:
  phase='tested-artifact';assert Path('qa-passed.json').is_file(), 'Falta la prueba Android de esta ejecución'
  if json.loads(Path('qa-passed.json').read_text())['sha256'] != start['output']['sha256']:raise RuntimeError('Tested APK mismatch')
  if D.sha_file(ASSET)!=start['output']['sha256']:raise RuntimeError('Artifact hash mismatch')
+ require_current_candidate(start)
  notes=Path('notes.md').read_text();marker='APK SHA-256: '+start['output']['sha256'];body=notes+'\n\n'+marker+'\n'
  phase='draft-creation';endpoint='repos/'+REPO+'/releases/tags/'+TAG;releases=api('repos/'+REPO+'/releases?per_page=100');existing=next((r for r in releases if r['tag_name']==TAG),None);p=gh(['api',endpoint],False)
  if existing is not None or p.returncode==0:
@@ -43,7 +53,9 @@ try:
  phase='authenticated-download-verification';Path('verify').mkdir(exist_ok=True);gh(['release','download',TAG,'--pattern',ASSET,'--dir','verify','--repo',REPO,'--clobber'])
  if D.sha_file(Path('verify')/ASSET)!=start['output']['sha256']:raise RuntimeError('Uploaded APK differs from local signed artifact')
  phase='publication';endpoint='repos/'+REPO+'/releases/'+str(release['id']);release=api(endpoint)
- if release['draft']:release=mutate('PATCH','repos/'+REPO+'/releases/'+str(release['id']),{'draft':False,'prerelease':False,'make_latest':'true'})
+ if release['draft']:
+  require_current_candidate(start)
+  release=mutate('PATCH','repos/'+REPO+'/releases/'+str(release['id']),{'draft':False,'prerelease':False,'make_latest':'true'})
  phase='public-anonymous-download-verification';release=api(endpoint);asset=next(a for a in release['assets'] if a['name']==ASSET);url=asset['browser_download_url']
  for attempt in range(3):
   try:
