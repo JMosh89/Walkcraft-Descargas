@@ -44,6 +44,8 @@ jobs:
         run: |
           set -euo pipefail
           SDK="$ANDROID_HOME"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/walkcraft-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
           export PATH="$SDK/platform-tools:$PATH"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           test -c /dev/kvm
@@ -57,7 +59,11 @@ jobs:
           image='system-images;android-35;google_apis;x86_64'
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "build-tools;35.0.0" "emulator" "$image" >/dev/null
           command -v adb
-          echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name walkcraftReview --package "$image"
+          avd="$ANDROID_AVD_HOME/walkcraftReview.avd"
+          "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name walkcraftReview --path "$avd" --device pixel_2 --package "$image"
+          test -s "$avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/walkcraftReview.ini"
+          "$SDK/emulator/emulator" -list-avds | grep -Fx walkcraftReview
           "$SDK/emulator/emulator" -version
           "$SDK/emulator/emulator" -accel-check
           adb start-server
