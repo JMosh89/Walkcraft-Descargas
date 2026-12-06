@@ -44,6 +44,8 @@ jobs:
         run: |
           set -euo pipefail
           SDK="$ANDROID_HOME"
+          export PATH="$SDK/platform-tools:$PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
           sudo apt-get -qq update
@@ -53,7 +55,8 @@ jobs:
             sudo rm -rf /usr/share/dotnet /opt/ghc
           fi
           image='system-images;android-35;google_apis;x86_64'
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "emulator" "$image" >/dev/null
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "build-tools;35.0.0" "emulator" "$image" >/dev/null
+          command -v adb
           echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name walkcraftReview --package "$image"
           "$SDK/emulator/emulator" -version
           "$SDK/emulator/emulator" -accel-check
