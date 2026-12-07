@@ -26,5 +26,6 @@
     "tree-core.js": "541d663c84c1dcbed2085a421047e003015e57a40761566d647b00af68dae79f",
     "update-config251.js": "4a8c01b456618a7ee1eeb93a8c1e0d21edf5e33208cb529d827c6f2cef4a4696"
   },
-  "publish": true
+  "publish": true,
+  "verification_attempt": 2
 }

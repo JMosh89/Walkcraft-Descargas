@@ -70,7 +70,9 @@ jobs:
           "$SDK/emulator/emulator" -version
           "$SDK/emulator/emulator" -accel-check
           adb start-server
-          nohup "$SDK/emulator/emulator" -avd walkcraftReview -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu swiftshader -feature -Vulkan -cores 2 -memory 2048 -partition-size 2048 >/tmp/walkcraft-emulator.log 2>&1 </dev/null &
+          sed -i -E '/^hw\.lcd\.(width|height|density)[[:space:]]*=/d' "$avd/config.ini"
+          printf 'hw.lcd.width=432\nhw.lcd.height=864\nhw.lcd.density=240\n' >> "$avd/config.ini"
+          nohup "$SDK/emulator/emulator" -avd walkcraftReview -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu swiftshader -feature -Vulkan -cores 2 -memory 3072 -partition-size 2048 >/tmp/walkcraft-emulator.log 2>&1 </dev/null &
           emulator_pid=$!
           for attempt in {1..120}; do
             if ! kill -0 "$emulator_pid" 2>/dev/null; then cat /tmp/walkcraft-emulator.log; exit 1; fi
@@ -86,7 +88,12 @@ jobs:
         working-directory: build
         run: |
           set -euo pipefail
-          bash qa-device.sh baseline.apk Walkcraft-Android-0.9.42-Normal.apk
+          if ! bash qa-device.sh baseline.apk Walkcraft-Android-0.9.42-Normal.apk; then
+            adb devices -l
+            timeout 8 adb logcat -d -t 200 || true
+            tail -n 150 /tmp/walkcraft-emulator.log
+            exit 1
+          fi
           jq -n --arg digest "$(sha256sum Walkcraft-Android-0.9.42-Normal.apk | cut -d' ' -f1)" '{sha256:$digest}' > qa-passed.json
       - name: Publish the tested binary and verify its anonymous download
         if: steps.candidate.outputs.publish == 'true'
