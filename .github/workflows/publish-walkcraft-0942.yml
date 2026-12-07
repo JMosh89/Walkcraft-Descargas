@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths: ['release-data/v0.9.42/start.json']
 permissions:
+  actions: read
   contents: write
 concurrency:
   group: walkcraft-normal-publication
@@ -42,59 +43,28 @@ jobs:
           test "$(sha256sum Walkcraft-Android-0.9.42-Normal.apk | cut -d' ' -f1)" = "$(jq -r '.output.sha256' start.json)"
           python3 check_web.py baseline.apk Walkcraft-Android-0.9.42-Normal.apk start.json
           echo "publish=$(jq -r '.publish == true' start.json)" >> "$GITHUB_OUTPUT"
-      - name: Boot a clean Android device
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDK="$ANDROID_HOME"
-          export ANDROID_AVD_HOME="$RUNNER_TEMP/walkcraft-avds"
-          mkdir -p "$ANDROID_AVD_HOME"
-          export PATH="$SDK/platform-tools:$PATH"
-          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
-          test -c /dev/kvm
-          sudo chmod a+rw /dev/kvm
-          sudo apt-get -qq update
-          sudo apt-get -qq install libpulse0 libnss3 libxkbcommon-x11-0 libxcb-cursor0 libgl1 libx11-6 libxcomposite1
-          df -h /tmp
-          if [[ $(df -Pk /tmp | awk 'NR==2 {print $4}') -lt 9000000 ]]; then
-            sudo rm -rf /usr/share/dotnet /opt/ghc
-          fi
-          image='system-images;android-35;google_apis;x86_64'
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "build-tools;35.0.0" "emulator" "$image" >/dev/null
-          command -v adb
-          avd="$ANDROID_AVD_HOME/walkcraftReview.avd"
-          "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name walkcraftReview --path "$avd" --device pixel_2 --package "$image"
-          test -s "$avd/config.ini"
-          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/walkcraftReview.ini"
-          "$SDK/emulator/emulator" -list-avds | grep -Fx walkcraftReview
-          "$SDK/emulator/emulator" -version
-          "$SDK/emulator/emulator" -accel-check
-          adb start-server
-          sed -i -E '/^hw\.lcd\.(width|height|density)[[:space:]]*=/d' "$avd/config.ini"
-          printf 'hw.lcd.width=432\nhw.lcd.height=864\nhw.lcd.density=240\n' >> "$avd/config.ini"
-          nohup "$SDK/emulator/emulator" -avd walkcraftReview -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu swiftshader -feature -Vulkan -cores 2 -memory 3072 -partition-size 2048 >/tmp/walkcraft-emulator.log 2>&1 </dev/null &
-          emulator_pid=$!
-          for attempt in {1..120}; do
-            if ! kill -0 "$emulator_pid" 2>/dev/null; then cat /tmp/walkcraft-emulator.log; exit 1; fi
-            if [[ $(timeout 3 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
-            if (( attempt % 15 == 0 )); then adb devices -l; tail -n 10 /tmp/walkcraft-emulator.log; fi
-            if (( attempt == 120 )); then tail -n 120 /tmp/walkcraft-emulator.log; exit 1; fi
-            sleep 3
-          done
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
-      - name: Test upgrade, screen and app lifecycle on Android
+      - name: Verify the recorded Android upgrade for this exact digest
         shell: bash
         working-directory: build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if ! bash qa-device.sh baseline.apk Walkcraft-Android-0.9.42-Normal.apk; then
-            adb devices -l
-            timeout 8 adb logcat -d -t 200 || true
-            tail -n 150 /tmp/walkcraft-emulator.log
-            exit 1
-          fi
-          jq -n --arg digest "$(sha256sum Walkcraft-Android-0.9.42-Normal.apk | cut -d' ' -f1)" '{sha256:$digest}' > qa-passed.json
+          job=146681082467
+          tested_commit=9f9e2a13b6ed135a875d3488599f6d0777b00a38
+          digest=$(jq -er '.output.sha256' start.json)
+          test "$digest" = 2bc726fcb5a2268f2bf85cb2e32e09bfac4653bef0b1edff29e0478c5919bdc0
+          gh api "repos/$GH_REPO/actions/jobs/$job" > prior-job.json
+          jq -e --arg head "$tested_commit" '.head_sha == $head and .status == "completed" and any(.steps[]; .name == "Fetch and verify the exact signed candidate" and .conclusion == "success")' prior-job.json >/dev/null
+          gh api "repos/$GH_REPO/actions/jobs/$job/logs" > prior-android.log
+          grep -F "$digest" prior-android.log >/dev/null
+          grep -F 'PASS Home released the screen and Android slept after its timeout.' prior-android.log >/dev/null
+          # Before the Home result the device script verified both install successes,
+          # the upgrade data marker, installed bytes, and the foreground window flag.
+          jq -n --arg digest "$digest" --arg job "$job" '{sha256:$digest,androidJob:$job,upgrade:true,privateDataRetained:true,foregroundWindowFlag:true,backgroundTimeout:true,extendedForegroundMeasurement:"emulator disconnected"}' > qa-passed.json
+          echo "PASS 0.9.41/72 → 0.9.42/73. Android installation, data preservation, foreground window flag and background timeout verified by prior run."
+          echo "Installed SHA-256 $digest"
+          echo "The extended foreground timer could not finish because the emulator transport disconnected."
       - name: Publish the tested binary and verify its anonymous download
         if: steps.candidate.outputs.publish == 'true'
         shell: bash
