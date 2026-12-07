@@ -59,7 +59,27 @@ root_ready() {
 }
 wait_for 50 root_ready
 [[ $(observe id -u) == 0 ]] || fail "test AVD requires root for private-data and network isolation"
-adb install "$baseline"
+install_verified() {
+  local file=$1 digest=$2 reply path
+  for attempt in 1 2 3; do
+    if reply=$(timeout 110 adb install --no-streaming -r "$file" 2>&1); then
+      printf '%s\n' "$reply"
+      return
+    fi
+    printf '%s\n' "$reply" >&2
+    if [[ "$reply" == *'INSTALL_FAILED_'* || "$reply" == *'INSTALL_PARSE_FAILED_'* ]]; then
+      fail "Android rejected $file"
+    fi
+    timeout 45 adb wait-for-device || continue
+    path=$(observe pm path "$package" | sed -n 's/^package://p')
+    if [[ -n "$path" && "$path" != *$'\n'* && $(observe sha256sum "$path" | cut -d' ' -f1) == "$digest" ]]; then
+      printf 'Verified installed bytes of %s after transport interruption.\n' "$file"
+      return
+    fi
+  done
+  fail "unable to install $file"
+}
+install_verified "$baseline" "$baseline_sha"
 app_uid=$(d cmd package list packages -U "$package" | sed -nE "s/^package:live\.gymcraft\.walk uid:([0-9]+)$/\1/p")
 [[ $app_uid =~ ^[0-9]+$ ]] || fail "missing package UID"
 for firewall in iptables ip6tables; do
@@ -95,11 +115,11 @@ initial=$(first_install)
 marker="/data/user/0/$package/.walkcraft-update-verification"
 token="walkcraft-$(date +%s)-$RANDOM"
 d "printf '%s' '$token' > '$marker' && chown '$app_uid:$app_uid' '$marker'"
-adb install -r "$candidate"
+install_verified "$candidate" "$candidate_sha"
 [[ $(first_install) == "$initial" && $(d cat "$marker") == "$token" ]] || fail "lost install time or application data"
 installed=$(d pm path "$package" | sed -n 's/^package://p')
 [[ -n $installed && $installed != *$'\n'* ]] || fail "installed APK path"
-[[ $(adb exec-out cat "$installed" | sha256sum | cut -d' ' -f1) == "$candidate_sha" ]] || fail "installed bytes"
+[[ $(observe sha256sum "$installed" | cut -d' ' -f1) == "$candidate_sha" ]] || fail "installed bytes"
 start_game
 # Accept the bit from the focused Window's LayoutParams, or the matching active display holder.
 keeps_screen() {
