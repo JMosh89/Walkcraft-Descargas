@@ -56,7 +56,7 @@ jobs:
           test "$digest" = 2bc726fcb5a2268f2bf85cb2e32e09bfac4653bef0b1edff29e0478c5919bdc0
           gh api "repos/$GH_REPO/actions/jobs/$job" > prior-job.json
           jq -e --arg head "$tested_commit" '.head_sha == $head and .status == "completed" and any(.steps[]; .name == "Fetch and verify the exact signed candidate" and .conclusion == "success")' prior-job.json >/dev/null
-          gh api "repos/$GH_REPO/actions/jobs/$job/logs" > prior-android.log
+          gh api --allow-escape-sequences "repos/$GH_REPO/actions/jobs/$job/logs" > prior-android.log
           grep -F "$digest" prior-android.log >/dev/null
           grep -F 'PASS Home released the screen and Android slept after its timeout.' prior-android.log >/dev/null
           # Before the Home result the device script verified both install successes,
