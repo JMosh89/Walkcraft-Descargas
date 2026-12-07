@@ -2,17 +2,15 @@
   "schema": 1,
   "packageName": "live.gymcraft.walk",
   "channel": "normal",
-  "versionCode": 72,
-  "versionName": "0.9.41",
-  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.41/Walkcraft-Android-0.9.41-Normal.apk",
-  "sizeBytes": 281724677,
-  "sha256": "abf45f1870137450725eddbb701b417237ef24fae5151fca2f4762b6efe0abeb",
+  "versionCode": 73,
+  "versionName": "0.9.42",
+  "apkUrl": "https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.42/Walkcraft-Android-0.9.42-Normal.apk",
+  "sizeBytes": 281728773,
+  "sha256": "2bc726fcb5a2268f2bf85cb2e32e09bfac4653bef0b1edff29e0478c5919bdc0",
   "notes": [
-    "El Taller avanza en Inicio, Torre y los demás menús mientras juegas. Al bloquear el móvil o cambiar de app conserva el tiempo restante.",
-    "El piso 1 admite 160 elaborados. Las recetas liberan espacio y los lotes pendientes se conservan en la bandeja.",
-    "El Kit del Horno necesita 8 aislantes. Cada aislante usa 6 resinas y el Secadero sigue en 5 minutos por unidad.",
-    "Lo manual completa su lote. Las mascotas con energía continúan sus colas. El encargo y los objetivos de reposición ayudan a organizar el Taller.",
-    "Walkcraft mantiene la pantalla encendida en primer plano y respeta el bloqueo manual. Actualiza sobre tu instalación actual."
+    "Retirada la recarga de comida de prueba. El Taller parte de 3.000 unidades iniciales por partida.",
+    "La comida disponible de Supervivencia también se puede usar para alimentar a las mascotas del Taller.",
+    "Cada mascota muestra cuánto come según su grado. El trabajo continúa al cambiar de menú y se pausa al bloquear el móvil o salir del juego."
   ],
-  "publishedAt": "2026-12-06T10:07:56.000Z"
+  "publishedAt": "2026-12-07T14:08:27.000Z"
 }
