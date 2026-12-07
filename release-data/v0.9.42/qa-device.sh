@@ -15,6 +15,17 @@ trap 'rm -rf "$scratch"' EXIT
 fail() { echo "Android QA failed: $*" >&2; exit 1; }
 trap 'echo "Android QA stopped at line $LINENO" >&2' ERR
 d() { adb shell "$@" | tr -d '\r'; }
+observe() {
+  local answer
+  for attempt in 1 2 3 4; do
+    if answer=$(timeout 7 adb shell "$@" 2>/dev/null); then
+      printf '%s\n' "$answer" | tr -d '\r'
+      return
+    fi
+    sleep 1
+  done
+  return 1
+}
 wait_for() {
   local limit=$1; shift
   local end=$((SECONDS + limit))
@@ -41,9 +52,13 @@ verify_apk "$baseline" 0.9.41 72
 verify_apk "$candidate" 0.9.42 73
 [[ $(adb get-serialno) == emulator-* && ( $(d getprop ro.kernel.qemu) == 1 || $(d getprop ro.boot.qemu) == 1 ) && $(d getprop ro.build.version.sdk) == 35 ]] || fail "not the disposable API 35 AVD"
 [[ -z $(d pm list packages "$package") ]] || fail "existing Walkcraft installation"
-adb root
-adb wait-for-device
-[[ $(d id -u) == 0 ]] || fail "test AVD requires root for private-data and network isolation"
+root_ready() {
+  if [[ $(observe id -u) == 0 ]]; then return 0; fi
+  timeout 8 adb root || true
+  return 1
+}
+wait_for 50 root_ready
+[[ $(observe id -u) == 0 ]] || fail "test AVD requires root for private-data and network isolation"
 adb install "$baseline"
 app_uid=$(d cmd package list packages -U "$package" | sed -nE "s/^package:live\.gymcraft\.walk uid:([0-9]+)$/\1/p")
 [[ $app_uid =~ ^[0-9]+$ ]] || fail "missing package UID"
@@ -61,9 +76,9 @@ d settings put secure screensaver_enabled 0
 d settings put secure doze_always_on 0
 d input keyevent KEYCODE_WAKEUP
 d wm dismiss-keyguard
-focused() { d dumpsys window > "$scratch/window"; grep -E "mCurrentFocus=Window\{[^}]* live\.gymcraft\.walk/" "$scratch/window" >/dev/null; }
-awake() { d dumpsys power > "$scratch/power"; grep -Eq 'mWakefulness=Awake([[:space:]]|$)' "$scratch/power"; }
-asleep() { d dumpsys power > "$scratch/power"; grep -Eq 'mWakefulness=Asleep([[:space:]]|$)' "$scratch/power"; }
+focused() { observe dumpsys window > "$scratch/window" && grep -E "mCurrentFocus=Window\{[^}]* live\.gymcraft\.walk/" "$scratch/window" >/dev/null; }
+awake() { observe dumpsys power > "$scratch/power" && grep -Eq 'mWakefulness=Awake([[:space:]]|$)' "$scratch/power"; }
+asleep() { observe dumpsys power > "$scratch/power" && grep -Eq 'mWakefulness=Asleep([[:space:]]|$)' "$scratch/power"; }
 start_game() {
   d input keyevent KEYCODE_WAKEUP
   wait_for 20 awake
