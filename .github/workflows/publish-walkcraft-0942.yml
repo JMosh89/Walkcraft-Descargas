@@ -1,0 +1,97 @@
+name: Verify and publish Walkcraft 0.9.42
+on:
+  push:
+    branches: [main]
+    paths: ['release-data/v0.9.42/start.json']
+permissions:
+  contents: write
+concurrency:
+  group: walkcraft-normal-publication
+  cancel-in-progress: true
+jobs:
+  verify-and-publish:
+    if: github.repository == 'JMosh89/Walkcraft-Descargas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_REPO: JMosh89/Walkcraft-Descargas
+    steps:
+      - name: Fetch and verify the exact signed candidate
+        id: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir build
+          cd build
+          root="https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/release-data/v0.9.42"
+          fetch() { curl --fail --location --retry 3 --silent --show-error "$root/$1" --output "$1"; }
+          for file in start.json delta.py publish.py check_web.py notes.md qa-device.sh; do fetch "$file"; done
+          count=$(jq -er '.patch_parts | select(. >= 1 and . <= 100 and . == floor)' start.json)
+          for ((i=0;i<count;i++)); do
+            printf -v part 'patch-%03d.b64' "$i"
+            fetch "$part"
+            cat "$part" >> patch.b64
+          done
+          curl --fail --location --retry 3 --silent --show-error https://raw.githubusercontent.com/JMosh89/Walkcraft-Descargas/main/latest.json -o previous.json
+          test "$(jq -r '.channel' previous.json)" = normal
+          test "$(jq -r '.versionCode' previous.json)" = 72
+          test "$(jq -r '.sha256' previous.json)" = abf45f1870137450725eddbb701b417237ef24fae5151fca2f4762b6efe0abeb
+          url='https://github.com/JMosh89/Walkcraft-Descargas/releases/download/v0.9.41/Walkcraft-Android-0.9.41-Normal.apk'
+          curl --fail --location --retry 3 --silent --show-error "$url" -o baseline.apk
+          python3 delta.py apply baseline.apk patch.b64 Walkcraft-Android-0.9.42-Normal.apk
+          test "$(sha256sum Walkcraft-Android-0.9.42-Normal.apk | cut -d' ' -f1)" = "$(jq -r '.output.sha256' start.json)"
+          python3 check_web.py baseline.apk Walkcraft-Android-0.9.42-Normal.apk start.json
+          echo "publish=$(jq -r '.publish == true' start.json)" >> "$GITHUB_OUTPUT"
+      - name: Boot a clean Android device
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_HOME"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/walkcraft-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          export PATH="$SDK/platform-tools:$PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          sudo apt-get -qq update
+          sudo apt-get -qq install libpulse0 libnss3 libxkbcommon-x11-0 libxcb-cursor0 libgl1 libx11-6 libxcomposite1
+          df -h /tmp
+          if [[ $(df -Pk /tmp | awk 'NR==2 {print $4}') -lt 9000000 ]]; then
+            sudo rm -rf /usr/share/dotnet /opt/ghc
+          fi
+          image='system-images;android-35;google_apis;x86_64'
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "build-tools;35.0.0" "emulator" "$image" >/dev/null
+          command -v adb
+          avd="$ANDROID_AVD_HOME/walkcraftReview.avd"
+          "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name walkcraftReview --path "$avd" --device pixel_2 --package "$image"
+          test -s "$avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/walkcraftReview.ini"
+          "$SDK/emulator/emulator" -list-avds | grep -Fx walkcraftReview
+          "$SDK/emulator/emulator" -version
+          "$SDK/emulator/emulator" -accel-check
+          adb start-server
+          nohup "$SDK/emulator/emulator" -avd walkcraftReview -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu swiftshader -feature -Vulkan -cores 2 -memory 2048 -partition-size 2048 >/tmp/walkcraft-emulator.log 2>&1 </dev/null &
+          emulator_pid=$!
+          for attempt in {1..120}; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then cat /tmp/walkcraft-emulator.log; exit 1; fi
+            if [[ $(timeout 3 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
+            if (( attempt % 15 == 0 )); then adb devices -l; tail -n 10 /tmp/walkcraft-emulator.log; fi
+            if (( attempt == 120 )); then tail -n 120 /tmp/walkcraft-emulator.log; exit 1; fi
+            sleep 3
+          done
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+      - name: Test upgrade, screen and app lifecycle on Android
+        shell: bash
+        working-directory: build
+        run: |
+          set -euo pipefail
+          bash qa-device.sh baseline.apk Walkcraft-Android-0.9.42-Normal.apk
+          jq -n --arg digest "$(sha256sum Walkcraft-Android-0.9.42-Normal.apk | cut -d' ' -f1)" '{sha256:$digest}' > qa-passed.json
+      - name: Publish the tested binary and verify its anonymous download
+        if: steps.candidate.outputs.publish == 'true'
+        shell: bash
+        working-directory: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 publish.py

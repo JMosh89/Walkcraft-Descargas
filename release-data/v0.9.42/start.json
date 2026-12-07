@@ -1,0 +1,30 @@
+{
+  "tag": "v0.9.42",
+  "output": {
+    "name": "Walkcraft-Android-0.9.42-Normal.apk",
+    "sha256": "2bc726fcb5a2268f2bf85cb2e32e09bfac4653bef0b1edff29e0478c5919bdc0",
+    "size": 281728773
+  },
+  "patch_parts": 21,
+  "patch_sha256": "6c2c757a15642400a1694955b690d0dc3cbd4041927173cfe899fa36840582e9",
+  "web_changes": {
+    "adventure261.js": "f1c23841bbd34e17dbff94ebbcda06c53d241eee3685437dc40c88e89946f109",
+    "home-impulse257.js": "73ecc9f278159d05d5cd7fc7963cd8b50ad5a0950af5d117b3866ba597670073",
+    "index.html": "c7cedcfcbbec00db8a83b98804a11fa728fe323bee221851b31d7b20cf1ec313",
+    "promo-core238.js": "188e3c06c3d03672d5a4827716b8cffb5b61a0bab76892af08bbb60f3ca04b7c",
+    "skill-tree128.js": "a7d46357c7fb39289031d7549633c9d9cafea3bb814048b537b55858abaf9879",
+    "souls258.js": "cd55e48fe7bf555ba065be309c625a1b1fa926bf40cff97c13afa168deb3f520",
+    "survival-ledger239.js": "3dd38fcad9a21d7a44aba4b778f4488052a91b94353788bc5dd15280004ccfcc",
+    "taller/index.html": "ad1fc0105c63e4c5d9205454a53d90ad25af24a8b21e2d45172cd1c860e468bb",
+    "taller/taller.js": "1f656d42e4310bcf9d2202e0a4825c436b05b609e8f64ee9c95405aba5cd91f8",
+    "taller/workshop-foreground-clock.js": "f28cb1b9111c0fb529591da158724a9f3111d77dd120e8a248a510f765eed1af",
+    "taller/workshop-legacy-migration.js": "bdd6f9ac81958afc6e2b2c1615a9d4ed4ef6384833476ca9cafc24ea6f1195d2",
+    "taller/workshop-market.js": "a72dabba42b147763ba516616b03c7fff80e57c080f86b05555fe1999eba0fa4",
+    "taller/workshop-production-model.js": "dd62e723e8308373bca2253e35d7431eabf5fc5c98a1772516d370362b5ef701",
+    "taller/workshop-production.js": "7ba13bcbad07eb2935e43bd08a74f8a0e491c2f0b4c5cf48c39c5193d6aa36bc",
+    "tree-app.js": "19c94445944cc6a0366348b0567340a71ea3fade5d5a820449a4d5ccc445053b",
+    "tree-core.js": "541d663c84c1dcbed2085a421047e003015e57a40761566d647b00af68dae79f",
+    "update-config251.js": "4a8c01b456618a7ee1eeb93a8c1e0d21edf5e33208cb529d827c6f2cef4a4696"
+  },
+  "publish": true
+}
